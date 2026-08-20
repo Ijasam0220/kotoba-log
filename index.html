@@ -1,0 +1,440 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#E7EAE4">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="ことばの控え">
+<link rel="manifest" href="/manifest.webmanifest">
+<link rel="apple-touch-icon" href="/icon-180.png">
+<title>ことばの控え</title>
+<style>
+:root{--paper:#E7EAE4;--ink:#1A1E1C;--muted:#6C746F;--spine:#2F4B7C;
+--mark:#E0C063;--card:#FAFBF8;--line:#C9CFC6}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;background:var(--paper)}
+body{font-family:"Hiragino Sans","Yu Gothic",system-ui,sans-serif;color:var(--ink);
+padding-bottom:calc(80px + env(safe-area-inset-bottom))}
+button:focus-visible,textarea:focus-visible,input:focus-visible{outline:2px solid var(--spine);outline-offset:2px}
+.mincho{font-family:"Hiragino Mincho ProN","Yu Mincho",YuMincho,serif}
+.mono{font-family:ui-monospace,"SF Mono",Menlo,monospace;font-variant-numeric:tabular-nums}
+header{padding:calc(24px + env(safe-area-inset-top)) 20px 13px;border-bottom:1px solid var(--line);
+display:flex;justify-content:space-between;align-items:flex-end;gap:12px}
+h1{font-size:20px;letter-spacing:.18em;font-weight:600;margin:0;
+font-family:"Hiragino Mincho ProN","Yu Mincho",serif}
+.sub{font-size:11px;color:var(--muted);letter-spacing:.16em;margin-top:7px}
+.gear{background:none;border:none;color:var(--muted);font-size:11px;letter-spacing:.1em;cursor:pointer;padding:6px}
+nav{display:flex;gap:2px;padding:11px 16px 0}
+nav button{flex:1;padding:11px 4px;font-size:12.5px;letter-spacing:.1em;background:none;
+border:none;border-bottom:2px solid transparent;color:var(--muted);cursor:pointer}
+nav button.on{color:var(--ink);border-bottom-color:var(--spine);font-weight:600}
+main{padding:20px 16px;max-width:680px;margin:0 auto}
+textarea{width:100%;min-height:180px;background:var(--card);border:1px solid var(--line);
+border-radius:3px;padding:15px;font-size:16px;line-height:1.85;resize:vertical;
+font-family:"Hiragino Mincho ProN","Yu Mincho",serif;color:var(--ink);outline:none}
+textarea:focus{border-color:var(--spine)}
+textarea::placeholder{color:#A8B0A9}
+.row{display:flex;gap:9px;margin-top:13px}
+.btn{flex:1;padding:14px;border:1px solid var(--ink);background:var(--ink);color:var(--paper);
+border-radius:3px;font-size:14px;letter-spacing:.08em;cursor:pointer;font-family:inherit}
+.btn[disabled]{opacity:.4}
+.btn.ghost{background:none;color:var(--ink)}
+.btn.rec{background:#8C2F2F;border-color:#8C2F2F;color:#fff;animation:p 1.3s ease-in-out infinite}
+@keyframes p{0%,100%{opacity:1}50%{opacity:.45}}
+@media(prefers-reduced-motion:reduce){.btn.rec{animation:none}}
+.hint{font-size:11.5px;color:var(--muted);line-height:1.9;margin-top:15px;
+padding-top:13px;border-top:1px solid var(--line)}
+.day{margin-top:24px}
+.daymark{display:flex;align-items:baseline;gap:11px;margin-bottom:11px}
+.daynum{font-size:25px;font-weight:600}
+.daymeta{font-size:11px;color:var(--muted);letter-spacing:.14em}
+.spine{position:relative;padding-left:29px}
+.spine:before{content:"";position:absolute;left:6px;top:5px;bottom:5px;width:1px;background:var(--line)}
+.item{position:relative;margin-bottom:14px}
+.dot{position:absolute;left:-29px;top:8px;width:13px;height:13px;border-radius:50%;
+background:var(--paper);border:1.5px solid var(--spine)}
+.dot.big{background:var(--spine)}
+.card{background:var(--card);border:1px solid var(--line);border-radius:3px;padding:14px 15px;cursor:pointer}
+.ctop{display:flex;justify-content:space-between;align-items:baseline;gap:10px}
+.ctime{font-size:11px;color:var(--muted);letter-spacing:.1em}
+.ckind{font-size:10px;letter-spacing:.14em;color:var(--spine);border:1px solid var(--spine);
+padding:2px 7px;border-radius:2px;white-space:nowrap}
+.ctitle{font-size:16.5px;line-height:1.6;margin-top:9px;font-weight:500}
+.pt{font-size:13.5px;line-height:1.95;color:#3A423E;margin-top:8px;padding-left:15px;position:relative}
+.pt:before{content:"";position:absolute;left:0;top:11px;width:7px;height:1px;background:var(--muted)}
+.todo{font-size:13.5px;line-height:1.8;margin-top:7px;display:flex;gap:9px;align-items:flex-start}
+.tbox{flex:0 0 auto;width:15px;height:15px;margin-top:3px;border:1.5px solid var(--ink);
+border-radius:2px;cursor:pointer;background:none;padding:0}
+.tbox.done{background:var(--ink)}
+.tdone{text-decoration:line-through;color:var(--muted)}
+.mark{background:linear-gradient(transparent 62%,var(--mark) 62%)}
+.tags{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
+.tag{font-size:10.5px;color:var(--muted);letter-spacing:.08em}
+.full{font-size:14px;line-height:2.05;margin-top:12px;padding-top:12px;
+border-top:1px solid var(--line);white-space:pre-wrap;color:#3A423E}
+.sect{font-size:10.5px;letter-spacing:.16em;color:var(--muted);margin-top:12px}
+.empty{text-align:center;padding:60px 20px;color:var(--muted);font-size:13.5px;line-height:2}
+.panel{background:var(--card);border:1px solid var(--line);border-radius:3px;
+padding:16px;margin-top:15px;font-size:14px;line-height:2;white-space:pre-wrap;
+font-family:"Hiragino Mincho ProN","Yu Mincho",serif}
+input[type=text]{width:100%;background:var(--card);border:1px solid var(--line);border-radius:3px;
+padding:14px;font-size:16px;outline:none;color:var(--ink);font-family:inherit}
+input[type=text]:focus{border-color:var(--spine)}
+.err{background:#F5E4E4;border:1px solid #C58A8A;color:#7A2C2C;padding:12px;
+border-radius:3px;font-size:12.5px;line-height:1.8;margin:12px 16px 0}
+.del{background:none;border:none;color:var(--muted);font-size:11px;cursor:pointer;
+padding:6px 0;letter-spacing:.1em;font-family:inherit}
+.sheet{border-top:1px solid var(--line);margin-top:20px;padding-top:16px}
+.sheet h3{font-size:11px;letter-spacing:.16em;color:var(--muted);margin:0 0 11px;font-weight:400}
+.hidden{display:none}
+</style>
+</head>
+<body>
+
+<header>
+  <div>
+    <h1>ことばの控え</h1>
+    <div class="sub mono" id="stat">0 件の記録 ・ 未了 0</div>
+  </div>
+  <button class="gear" id="gearBtn">設定</button>
+</header>
+
+<nav>
+  <button data-v="capture" class="on">書きとめる</button>
+  <button data-v="timeline">時系列</button>
+  <button data-v="ask">たずねる</button>
+</nav>
+
+<div id="err" class="err hidden"></div>
+
+<main>
+  <section id="settings" class="hidden">
+    <div class="sheet">
+      <h3 class="mono">記録の持ち出し</h3>
+      <div class="row">
+        <button class="btn ghost" id="expBtn">書き出す</button>
+        <button class="btn ghost" id="impBtn">読み込む</button>
+      </div>
+      <input type="file" id="impFile" accept="application/json" class="hidden">
+      <div class="hint">記録はこの端末の中だけに残ります。機種変更のときや控えを別に取りたいときは書き出してください。読み込むと、同じ記録は重ねずに足されます。</div>
+    </div>
+  </section>
+
+  <section id="v-capture">
+    <textarea id="ta" placeholder="話したことを、そのまま。&#10;&#10;キーボードのマイクボタンを押して、口述でも入力できます。"></textarea>
+    <div class="row">
+      <button class="btn ghost hidden" id="recBtn">● 話す</button>
+      <button class="btn" id="saveBtn" disabled>整理して残す</button>
+    </div>
+    <div class="hint">保存すると、見出し・要点・決まったこと・やること・話題のタグに分けて控えます。<br>書きかけは自動で残るので、途中で閉じても消えません。</div>
+  </section>
+
+  <section id="v-timeline" class="hidden"></section>
+
+  <section id="v-ask" class="hidden">
+    <input type="text" id="q" placeholder="例：先週の打ち合わせで決まったことは？">
+    <div class="row">
+      <button class="btn" id="askBtn">記録から探す</button>
+    </div>
+    <div id="ansBox"></div>
+  </section>
+</main>
+
+<script>
+"use strict";
+var KEY = "kotobalog:entries:v1", DRAFT = "kotobalog:draft";
+var entries = [], view = "capture", busy = false, openId = null, rec = null, base = "";
+
+var $ = function (s) { return document.querySelector(s); };
+var esc = function (s) {
+  return String(s).replace(/[&<>"']/g, function (c) {
+    return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c];
+  });
+};
+
+function loadAll() {
+  try { entries = JSON.parse(localStorage.getItem(KEY) || "[]"); }
+  catch (e) { entries = []; }
+}
+function saveAll() {
+  try { localStorage.setItem(KEY, JSON.stringify(entries)); }
+  catch (e) { showErr("保存できませんでした。端末の空き容量を確認してください。"); }
+}
+function showErr(m) {
+  var el = $("#err");
+  if (!m) { el.className = "err hidden"; return; }
+  el.textContent = m; el.className = "err";
+}
+
+async function askClaude(prompt) {
+  var r = await fetch("/api/claude", {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ prompt: prompt })
+  });
+  var d = await r.json();
+  if (!r.ok) throw new Error(d.error || "応答を取得できませんでした");
+  return d.text;
+}
+
+function parseJSON(t) {
+  var c = t.replace(/```json|```/g, "").trim();
+  var s = c.indexOf("{"), e = c.lastIndexOf("}");
+  return JSON.parse(s >= 0 ? c.slice(s, e + 1) : c);
+}
+
+var ANALYZE = function (text) {
+  return '以下は、ある人が話した内容の書き起こしです。整理してください。\n\n書き起こし:\n"""\n'
+    + text + '\n"""\n\n次のJSONだけを返してください。前置き・コードフェンスは不要です。\n{\n'
+    + ' "title": "12字以内の見出し",\n'
+    + ' "kind": "会議 / 商談 / アイデア / 立ち話 / 講義 / memo のいずれか1語",\n'
+    + ' "points": ["要点。最大4件。各40字以内"],\n'
+    + ' "decisions": ["決まったこと。なければ空配列"],\n'
+    + ' "todos": ["やること。動詞で終える。なければ空配列"],\n'
+    + ' "topics": ["話題のタグ。1〜3語。最大4件"]\n}';
+};
+
+function digest() {
+  return entries.slice(0, 40).map(function (e) {
+    var d = new Date(e.at).toLocaleString("ja-JP",
+      { month: "numeric", day: "numeric", hour: "2-digit", minute: "2-digit" });
+    return "[" + d + "] " + e.title + "（" + e.kind + "）\n要点: "
+      + e.points.join(" / ") + "\n本文: " + e.text.slice(0, 400);
+  }).join("\n\n");
+}
+
+function setBusy(b) {
+  busy = b;
+  $("#saveBtn").disabled = b || !$("#ta").value.trim();
+  $("#saveBtn").textContent = b ? "整理しています…" : "整理して残す";
+}
+
+async function doSave() {
+  var body = $("#ta").value.trim();
+  if (!body || busy) return;
+  if (rec) toggleRec();
+  setBusy(true); showErr("");
+  try {
+    var a = parseJSON(await askClaude(ANALYZE(body)));
+    var now = new Date();
+    entries.unshift({
+      id: String(now.getTime()), at: now.toISOString(), text: body,
+      title: a.title || "無題", kind: a.kind || "memo",
+      points: a.points || [], decisions: a.decisions || [],
+      todos: (a.todos || []).map(function (t, i) { return { id: i, text: t, done: false }; }),
+      topics: a.topics || []
+    });
+    saveAll();
+    $("#ta").value = ""; localStorage.removeItem(DRAFT);
+    switchView("timeline");
+  } catch (e) {
+    showErr("整理に失敗しました（" + e.message + "）。文章はそのまま残っています。");
+  }
+  setBusy(false); render();
+}
+
+function toggleRec() {
+  var SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+  if (!SR) return;
+  if (rec) { rec.stop(); rec = null; $("#recBtn").className = "btn ghost"; $("#recBtn").textContent = "● 話す"; return; }
+  var s = new SR();
+  s.lang = "ja-JP"; s.continuous = true; s.interimResults = true;
+  base = $("#ta").value ? $("#ta").value + "\n" : "";
+  s.onresult = function (ev) {
+    var out = "";
+    for (var i = 0; i < ev.results.length; i++) out += ev.results[i][0].transcript;
+    $("#ta").value = base + out; onType();
+  };
+  s.onerror = function () {
+    showErr("音声入力が中断されました。キーボードのマイクボタンでも入力できます。");
+    rec = null; $("#recBtn").className = "btn ghost"; $("#recBtn").textContent = "● 話す";
+  };
+  s.onend = function () { rec = null; $("#recBtn").className = "btn ghost"; $("#recBtn").textContent = "● 話す"; };
+  s.start(); rec = s;
+  $("#recBtn").className = "btn ghost rec"; $("#recBtn").textContent = "■ 停止";
+  showErr("");
+}
+
+function renderTimeline() {
+  var el = $("#v-timeline");
+  if (!entries.length) {
+    el.innerHTML = '<div class="empty">まだ何も控えていません。<br>「書きとめる」から始めてください。</div>';
+    return;
+  }
+  var days = {};
+  entries.forEach(function (e) {
+    var d = new Date(e.at);
+    var k = d.getFullYear() + "-" + (d.getMonth() + 1) + "-" + d.getDate();
+    (days[k] = days[k] || []).push(e);
+  });
+  var wk = $("#weekPanel") ? $("#weekPanel").outerHTML : "";
+  var h = '<div class="row"><button class="btn ghost" id="weekBtn">話題ごとにまとめる</button></div>' + wk;
+  var names = ["日", "月", "火", "水", "木", "金", "土"];
+  Object.keys(days).forEach(function (k) {
+    var list = days[k], d = new Date(list[0].at);
+    h += '<div class="day"><div class="daymark"><span class="daynum mono">'
+      + ("0" + (d.getMonth() + 1)).slice(-2) + "." + ("0" + d.getDate()).slice(-2)
+      + '</span><span class="daymeta mono">' + names[d.getDay()] + " ・ " + list.length
+      + '件</span></div><div class="spine">';
+    list.forEach(function (e) {
+      var t = new Date(e.at), isOpen = openId === e.id;
+      h += '<div class="item"><div class="dot' + (e.text.length > 300 ? " big" : "") + '"></div>'
+        + '<div class="card" data-id="' + e.id + '">'
+        + '<div class="ctop"><span class="ctime mono">'
+        + ("0" + t.getHours()).slice(-2) + ":" + ("0" + t.getMinutes()).slice(-2)
+        + '</span><span class="ckind">' + esc(e.kind) + '</span></div>'
+        + '<div class="ctitle mincho">' + esc(e.title) + '</div>';
+      e.points.forEach(function (p) { h += '<div class="pt">' + esc(p) + "</div>"; });
+      if (e.decisions.length) {
+        h += '<div class="sect mono">決まったこと</div>';
+        e.decisions.forEach(function (p) { h += '<div class="pt">' + esc(p) + "</div>"; });
+      }
+      if (e.todos.length) {
+        h += '<div class="sect mono">やること</div>';
+        e.todos.forEach(function (t2) {
+          h += '<div class="todo"><button class="tbox' + (t2.done ? " done" : "")
+            + '" data-todo="' + e.id + ":" + t2.id + '" aria-label="完了にする"></button>'
+            + '<span class="' + (t2.done ? "tdone" : "mark") + '">' + esc(t2.text) + "</span></div>";
+        });
+      }
+      if (e.topics.length) {
+        h += '<div class="tags mono">';
+        e.topics.forEach(function (tg) { h += '<span class="tag">#' + esc(tg) + "</span>"; });
+        h += "</div>";
+      }
+      if (isOpen) {
+        h += '<div class="full mincho">' + esc(e.text) + "</div>"
+          + '<button class="del" data-del="' + e.id + '">この記録を消す</button>';
+      }
+      h += "</div></div>";
+    });
+    h += "</div></div>";
+  });
+  el.innerHTML = h;
+}
+
+function render() {
+  var todo = 0;
+  entries.forEach(function (e) {
+    e.todos.forEach(function (t) { if (!t.done) todo++; });
+  });
+  $("#stat").textContent = entries.length + " 件の記録 ・ 未了 " + todo;
+  if (view === "timeline") renderTimeline();
+}
+
+function switchView(v) {
+  view = v;
+  ["capture", "timeline", "ask"].forEach(function (k) {
+    $("#v-" + k).className = k === v ? "" : "hidden";
+  });
+  document.querySelectorAll("nav button").forEach(function (b) {
+    b.className = b.dataset.v === v ? "on" : "";
+  });
+  render();
+}
+
+function onType() {
+  localStorage.setItem(DRAFT, $("#ta").value);
+  $("#saveBtn").disabled = busy || !$("#ta").value.trim();
+}
+
+/* --- 起動 --- */
+loadAll();
+$("#ta").value = localStorage.getItem(DRAFT) || "";
+onType();
+if (window.SpeechRecognition || window.webkitSpeechRecognition) $("#recBtn").className = "btn ghost";
+render();
+
+$("#ta").addEventListener("input", onType);
+$("#saveBtn").addEventListener("click", doSave);
+$("#recBtn").addEventListener("click", toggleRec);
+$("#gearBtn").addEventListener("click", function () {
+  var s = $("#settings"), on = s.className === "hidden";
+  s.className = on ? "" : "hidden";
+  this.textContent = on ? "閉じる" : "設定";
+});
+document.querySelectorAll("nav button").forEach(function (b) {
+  b.addEventListener("click", function () { switchView(b.dataset.v); });
+});
+
+document.addEventListener("click", function (ev) {
+  var td = ev.target.closest("[data-todo]");
+  if (td) {
+    ev.stopPropagation();
+    var p = td.dataset.todo.split(":");
+    entries.forEach(function (e) {
+      if (e.id === p[0]) e.todos.forEach(function (t) {
+        if (String(t.id) === p[1]) t.done = !t.done;
+      });
+    });
+    saveAll(); render(); return;
+  }
+  var dl = ev.target.closest("[data-del]");
+  if (dl) {
+    ev.stopPropagation();
+    entries = entries.filter(function (e) { return e.id !== dl.dataset.del; });
+    saveAll(); render(); return;
+  }
+  var wb = ev.target.closest("#weekBtn");
+  if (wb) { doWeek(); return; }
+  var c = ev.target.closest(".card");
+  if (c) { openId = openId === c.dataset.id ? null : c.dataset.id; render(); }
+});
+
+async function doWeek() {
+  if (!entries.length || busy) return;
+  busy = true; showErr("");
+  var b = $("#weekBtn"); if (b) b.textContent = "まとめています…";
+  try {
+    var r = await askClaude("以下は直近の記録です。話題ごとにまとめ直してください。日付順ではなく、話題の流れが見える形にします。未完了のやることは最後に列挙。全体で400字以内。見出しは【】で囲む。\n\n" + digest());
+    busy = false; render();
+    var p = document.createElement("div");
+    p.className = "panel"; p.id = "weekPanel"; p.textContent = r.trim();
+    $("#weekBtn").parentNode.insertAdjacentElement("afterend", p);
+  } catch (e) {
+    busy = false; showErr(e.message); render();
+  }
+}
+
+$("#askBtn").addEventListener("click", async function () {
+  var q = $("#q").value.trim();
+  if (!q || busy) return;
+  if (!entries.length) { showErr("まだ記録がありません。先に何か書きとめてください。"); return; }
+  busy = true; showErr(""); this.textContent = "探しています…";
+  $("#ansBox").innerHTML = "";
+  try {
+    var r = await askClaude("以下はある人の記録です。これだけを根拠に、質問へ日本語で簡潔に答えてください。記録にない場合は「記録には見当たりません」と答えること。推測で補わないこと。\n\n記録:\n" + digest() + "\n\n質問: " + q);
+    var p = document.createElement("div");
+    p.className = "panel"; p.textContent = r.trim();
+    $("#ansBox").appendChild(p);
+  } catch (e) { showErr(e.message); }
+  busy = false; this.textContent = "記録から探す";
+});
+
+$("#expBtn").addEventListener("click", function () {
+  var blob = new Blob([JSON.stringify(entries, null, 2)], { type: "application/json" });
+  var url = URL.createObjectURL(blob), a = document.createElement("a"), d = new Date();
+  a.href = url;
+  a.download = "kotoba-" + d.getFullYear() + ("0" + (d.getMonth() + 1)).slice(-2) + ("0" + d.getDate()).slice(-2) + ".json";
+  a.click(); URL.revokeObjectURL(url);
+});
+$("#impBtn").addEventListener("click", function () { $("#impFile").click(); });
+$("#impFile").addEventListener("change", function () {
+  var f = this.files[0]; if (!f) return;
+  var r = new FileReader();
+  r.onload = function () {
+    try {
+      var data = JSON.parse(r.result);
+      if (!Array.isArray(data)) throw new Error();
+      var ids = {}; entries.forEach(function (e) { ids[e.id] = 1; });
+      data.forEach(function (d) { if (!ids[d.id]) entries.push(d); });
+      entries.sort(function (a, b) { return new Date(b.at) - new Date(a.at); });
+      saveAll(); render(); showErr("");
+    } catch (e) { showErr("読み込めない形式です。"); }
+  };
+  r.readAsText(f);
+});
+</script>
+</body>
+</html>
